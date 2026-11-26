@@ -11,3 +11,5 @@ instances:
 relative_names:
     - name: www # www.<domain>
     - name: "@" # so <domain> works as a URL. Otherwise only www.<domain> would work.
+    - name: "appserver1"
+    - name: "appserver2"
