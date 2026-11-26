@@ -43,6 +43,37 @@
         loop_var: relative_name
     delegate_to: 127.0.0.1
 
+-   name: Ensure "A" records for appserver1
+    azure_rm_dnsrecordset:
+        resource_group: "{{ resource_group }}"
+        relative_name: "{{ app_name1.name }}"
+        zone_name: "{{ domain_name }}"
+        record_type: A
+        state: present
+        time_to_live: 60 # A short time, a new VM gets a new IP address and old answers are cached for the time to live
+        records:
+            - entry: "{{ output_ip_address.state.ip_address }}"
+    when: iname == 'appserver1'
+    loop: "{{ app_names1 }}"
+    loop_control: 
+        loop_var: app_name1
+    delegate_to: 127.0.0.2
+
+-   name: Ensure "A" records for appserver2
+    azure_rm_dnsrecordset:
+        resource_group: "{{ resource_group }}"
+        relative_name: "{{ app_name2.name }}"
+        zone_name: "{{ domain_name }}"
+        record_type: A
+        state: present
+        time_to_live: 60 # A short time, a new VM gets a new IP address and old answers are cached for the time to live
+        records:
+            - entry: "{{ output_ip_address.state.ip_address }}"
+    when: iname == 'appserver2'
+    loop: "{{ app_names2 }}"
+    loop_control: 
+        loop_var: app_name2
+    delegate_to: 127.0.0.3
 
 
 -   name: Create VM

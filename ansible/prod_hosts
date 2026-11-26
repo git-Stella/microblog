@@ -1,0 +1,8 @@
+# Define a group of web servers
+[appserver]
+appserver1.stelladevop.me
+appserver2.stelladevop.me
+[loadbalancer]
+stelladevop.me
+[database]
+stelladevop.me
