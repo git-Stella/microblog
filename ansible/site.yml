@@ -4,3 +4,4 @@
 -   import_playbook: gather_instances.yml
 -   import_playbook: security_groups.yml
 -   import_playbook: 10-first-minutes.yml
+-   import_playbook: load_balancer.yml

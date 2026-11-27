@@ -1,0 +1,24 @@
+# As i understand, we need to get the IP addresses of each vm and use those when configuring the nginx?
+---
+- name: Config for Nginx load balancer
+  hosts: "{{ group_prefix }}loadbalancer"
+  become: yes
+
+  tasks:
+    - name: install Nginx
+      apt:
+        name: nginx
+        state: present
+        update_cache: yes
+
+    - name: copy nginx Config
+      template:
+        src: templates/nginx.conf
+        dest: /etc/nginx/nginx.conf
+      notify: restart nginx
+    
+  handlers:
+    - name: restart nginx
+      service:
+        name: nginx
+        state: restarted
