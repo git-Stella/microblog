@@ -2,9 +2,10 @@
 ---
 - name: Config for Nginx load balancer
   hosts: loadbalancer
-  #connection: local
+  connection: local
   gather_facts: False
-  become: yes
+  become_method: sudo
+  become: true
 
   tasks:
     - name: install Nginx
