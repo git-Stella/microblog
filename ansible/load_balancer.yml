@@ -4,8 +4,8 @@
   hosts: loadbalancer
   connection: local
   gather_facts: False
+  become: yes
   become_method: sudo
-  become: true
 
   tasks:
     - name: install Nginx
