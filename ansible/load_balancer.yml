@@ -1,7 +1,9 @@
 # As i understand, we need to get the IP addresses of each vm and use those when configuring the nginx?
 ---
 - name: Config for Nginx load balancer
-  hosts: "{{ group_prefix }}loadbalancer"
+  hosts: local
+  connection: local
+  gather_facts: False
   become: yes
 
   tasks:
