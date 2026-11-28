@@ -1,6 +1,6 @@
 # Setup database
 ---
--   hosts: local
+-   hosts: database
     connection: local
     gather_facts: False
     collections:
