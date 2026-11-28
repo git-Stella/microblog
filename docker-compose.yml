@@ -22,6 +22,7 @@ services:
       MYSQL_DATABASE: microblog
       MYSQL_USER: microblog
       MYSQL_PASSWORD: andi25621
+      MYSQL_ROOT_PASSWORD: <password>
 
   test:
     build:
@@ -37,6 +38,7 @@ services:
     depends_on:
       - microblog
       - dbserver
+    restart: always
 
 volumes:
   dbserver:

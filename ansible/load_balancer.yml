@@ -16,7 +16,20 @@
         src: templates/nginx.conf
         dest: /etc/nginx/nginx.conf
       notify: restart nginx
-    
+
+    - name: start mysql service
+      community.docker.docker_container:
+        image: mysql:5.7
+        name: dbserver
+        env:
+          MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+          MYSQL_DATABASE: "microblog"
+          MYSQL_USER: "microblog"
+          MYSQL_PASSWORD: "andi25621"
+          MYSQL_ROOT_PASSWORD: "<password>"
+        state: started
+        restart_policy: unless-stopped
+
   handlers:
     - name: restart nginx
       service:
