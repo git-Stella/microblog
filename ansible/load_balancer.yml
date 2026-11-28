@@ -1,0 +1,37 @@
+# As i understand, we need to get the IP addresses of each vm and use those when configuring the nginx?
+---
+- name: Config for Nginx load balancer
+  hosts: "{{ group_prefix }}loadbalancer"
+  become: yes
+
+  tasks:
+    - name: install Nginx
+      apt:
+        name: nginx
+        state: present
+        update_cache: yes
+
+    - name: copy nginx Config
+      template:
+        src: templates/nginx.conf
+        dest: /etc/nginx/nginx.conf
+      notify: restart nginx
+
+    - name: start mysql service
+      community.docker.docker_container:
+        image: mysql:5.7
+        name: dbserver
+        env:
+          MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+          MYSQL_DATABASE: "microblog"
+          MYSQL_USER: "microblog"
+          MYSQL_PASSWORD: "andi25621"
+          MYSQL_ROOT_PASSWORD: "<password>"
+        state: started
+        restart_policy: unless-stopped
+
+  handlers:
+    - name: restart nginx
+      service:
+        name: nginx
+        state: restarted
