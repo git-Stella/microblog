@@ -6,3 +6,4 @@
 -   import_playbook: 10-first-minutes.yml
 -   import_playbook: load_balancer.yml
 -   import_playbook: setup_database.yml
+-   import_playbook: microblog.yml
