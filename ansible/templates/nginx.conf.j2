@@ -4,7 +4,7 @@ http {
     upstream v_machines {
         least_conn;
         {% for host in groups[group_prefix + 'appserver'] %}
-        server {{ host }}
+        server {{ host }}:8000;
         {% endfor %}
     }
 

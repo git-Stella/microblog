@@ -4,16 +4,16 @@ ansible_python_interpreter: "python3"
 
 # Where the VMs, network and IP addresses are created. Must be a location that your resource group and the school's policy allow.
 region: northeurope
-resource_group: 'DIDA-ANKA21-DV1673-H26-LP2'
-domain_name: 'stelladevop.me'
+resource_group: 'DIDA-ANDU24-DV1673-H26-LP2'
+domain_name: 'andidevop.me'
 
-admin_email: 'anka21@student.bth.se'
+admin_email: 'andu24@student.bth.se'
 
 # The VM size. Azure's policy for the course only allows some sizes, and a size can be out of capacity in a region.
 vm_size: Standard_B2ts_v2
 
 vmtags:
-    StudentId: anka21 # ask about what to do with our different ids...
+    StudentId: andu24 # ask about what to do with our different ids...
 
 
 pub_ssh_key_location: '~/.ssh/azure.pub' # your local ssh key!
@@ -25,6 +25,8 @@ root_user: azureuser
 server_user: "deploy"
 server_user_groups:
     -   sudo
+
+group_prefix: ""
 
 # Let's Encrypt only gives 5 real certificates a week for the same domain. Use true while you build and test,
 # the certificate is then not trusted by browsers. Use false when everything works to get a real certificate.

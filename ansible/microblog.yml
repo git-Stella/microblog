@@ -2,59 +2,21 @@
 - name: Setup microblog container
   hosts: appserver
   gather_facts: True
+  remote_user: "{{ server_user }}"
   become: yes
   become_method: sudo
 
   vars:
-    microblog: "stelladess/microblog:latest" # Change username here
+    microblog: "stelladess/microblog:v11.0.0" # Uppdate to latest in the future so that the version route works
 
   tasks:
-    - name: Install aptitude
-      apt:
-        name: aptitude
-        state: latest
-        update_cache: true
-
-    - name: Install required system packages
-      apt:
-        name:
-          - ca-certificates
-          - curl
-          - gnupg
-          - software-properties-common
-          - python3-docker
-          - python3-venv
-          - python3-setuptools
-        state: present
-        update_cache: true
-
-    - name: Create keyrings directory
-      file:
-        path: /etc/apt/keyrings
-        state: directory
-        mode: '0755'
-
-    - name: Download docker GPG key
-      get_url:
-        url: https://download.docker.com/linux/ubuntu/gpg
-        dest: /etc/apt/keyrings/docker.asc
-        mode: '0644'
-
-    - name: De-armor docker GPG key for APT
-      command: gpg --dearmor --yes --output /etc/apt/keyrings/docker.gpg /etc/apt/keyrings/docker.asc
-      args:
-        creates: /etc/apt/keyrings/docker.gpg
-
     - name: Update apt and install Docker Engine
       apt:
-        pkg:
-          - docker-ce
-          - docker-ce-cli
-          - containerd.io
-          - docker-buildx-plugin
-          - docker-compose-plugin
-        state: latest
-        update_cache: true
+        name:
+          - docker.io
+          - python3-docker
+        state: present
+        update_cache: yes
 
     - name: See that docker service is started
       service:
@@ -64,7 +26,8 @@
 
     - name: Start microblog container
       community.docker.docker_container:
-        name: "{{ microblog }}"
+        name: microblog
+        image: "{{ microblog }}"
         state: started
         pull: true
         restart_policy: unless-stopped
@@ -72,4 +35,4 @@
           - "8000:5000"
         env:
           SECRET_KEY: my-secret-key
-          DATABASE_URL: mysql+pymysql://microblog:andi25621@dbserver/microblog # It should run on the Database host but I'm unsure as to how to link them
+          DATABASE_URL: mysql+pymysql://microblog:andi25621@{{ groups[group_prefix + 'database'][0] }}/microblog

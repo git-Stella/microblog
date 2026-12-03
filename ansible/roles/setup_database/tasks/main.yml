@@ -11,3 +11,5 @@
       MYSQL_ROOT_PASSWORD: "<password>"
     state: started
     restart_policy: unless-stopped
+    ports:
+      - "3306:3306"

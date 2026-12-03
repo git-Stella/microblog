@@ -1,8 +1,10 @@
 # Setup database
 ---
 -   hosts: database
-    connection: local
     gather_facts: False
+    remote_user: "{{ server_user }}"
+    become: yes
+    become_method: sudo
     collections:
         - azure.azcollection
     roles:
