@@ -6,8 +6,12 @@
   become: yes
   become_method: sudo
 
+  # vars:
+  #   microblog: "stelladess/microblog:v11.0.0" # Uppdate to latest in the future so that the version route works
+
   vars:
-    microblog: "stelladess/microblog:v11.0.0" # Uppdate to latest in the future so that the version route works
+    microblog: "stelladess/microblog:{{ GITTAG }}" # Uppdate to latest in the future so that the version route works
+
 
   tasks:
     - name: Update apt and install Docker Engine
