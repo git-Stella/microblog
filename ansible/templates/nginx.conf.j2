@@ -1,0 +1,19 @@
+events {}
+
+http {
+    upstream v_machines {
+        least_conn;
+
+        {% for host in groups[group_prefix + 'appserver'] %}
+            server {{ host }}:8000{% if drain_server is defined and drain_server == host %} down{% endif %};
+        {% endfor %}
+    }
+
+    server {
+        listen 80;
+
+        location / {
+            proxy_pass http://v_machines;
+        }
+    }
+}

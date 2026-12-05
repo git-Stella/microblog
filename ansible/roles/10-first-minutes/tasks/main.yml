@@ -62,6 +62,16 @@
         key: "{{ lookup('file', item) }}"
     with_items: "{{ pub_ssh_key_location }}"
 
+-   name: Add ssh-keys for devteam
+    authorized_key:
+        user: "{{ server_user }}"
+        state: present
+        key: "{{ pub_key }}"
+    loop: "{{ devteam_public_keys }}"
+    loop_control:
+        loop_var: pub_key
+    #with_items: ../../pub_keys
+
 
 -   name: Add user to sudoers
     lineinfile:

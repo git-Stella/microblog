@@ -1,0 +1,11 @@
+---
+- name: Install docker
+  remote_user: "{{ server_user }}"
+  become: yes
+  become_method: sudo
+  apt:
+    name:
+      - docker.io
+      - python3-docker
+    state: present
+    update_cache: yes

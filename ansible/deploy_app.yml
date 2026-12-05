@@ -1,0 +1,68 @@
+---
+- name: rolling upgrade
+  hosts: appserver
+  serial: 1
+  gather_facts: True
+  remote_user: "{{ server_user }}"
+  become: yes
+  become_method: sudo
+
+  vars:
+    microblog: "stelladess/microblog:{{ GITTAG }}"
+    drain_server: ""
+
+  tasks:
+    - name: update nginx Config down
+      vars:
+        drain_server: "{{ inventory_hostname }}"
+      template:
+        src: templates/nginx.conf.j2
+        dest: /etc/nginx/nginx.conf
+      delegate_to: "{{ groups[group_prefix + 'loadbalancer'][0] }}"
+
+    - name: reload nginx down
+      service:
+        name: nginx
+        state: reloaded
+      delegate_to: "{{ groups[group_prefix + 'loadbalancer'][0] }}"
+
+    - name: update appserver
+      community.docker.docker_container:
+        name: microblog
+        image: "{{ microblog }}"
+        state: started
+        pull: true
+        restart_policy: unless-stopped
+        ports:
+          - "8000:5000"
+        env:
+          SECRET_KEY: my-secret-key
+          DATABASE_URL: mysql+pymysql://microblog:{{ DB_PASSWORD }}@{{ groups[group_prefix + 'database'][0] }}/microblog
+
+    - name: wait until container is ready
+      uri:
+        url: 'http://localhost:8000/version'
+        return_content: yes
+        status_code:
+          - 200
+      register: uri_output
+      until:
+        - uri_output.status == 200
+        - GITTAG in uri_output.content
+      retries: 10
+      delay: 5
+
+    - name: update nginx Config normal
+      vars:
+        drain_server: ""
+      template:
+        src: templates/nginx.conf.j2
+        dest: /etc/nginx/nginx.conf
+      delegate_to: "{{ groups[group_prefix + 'loadbalancer'][0] }}"
+
+    - name: reload nginx normal
+      service:
+        name: nginx
+        state: reloaded
+      delegate_to: "{{ groups[group_prefix + 'loadbalancer'][0] }}"
+

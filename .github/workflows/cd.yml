@@ -13,7 +13,7 @@ jobs:
     uses: ./.github/workflows/ci.yml
     #prob don't even need to inherit anything but just in case later on it will...
     secrets: inherit
-  deploy:
+  publish:
     runs-on: ubuntu-24.04
     permissions:
       packages: write
@@ -39,3 +39,35 @@ jobs:
           tags: stelladess/microblog:${{ github.ref_name }}
           build-args: |
             APP_VERSION=${{ github.ref_name }}
+  deploy:
+    needs: publish
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements/deploy.txt
+
+      - name: Install Ansible
+        run: pip install -r requirements/deploy.txt
+
+      - name: Save the ssh key
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/azure
+          chmod 600 ~/.ssh/azure
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+
+      - name: Run the playbook
+        working-directory: ansible
+        env:
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+        run: >
+          ansible-playbook -i prod_hosts.txt deploy_app.yml
+          --private-key ~/.ssh/azure
+          -e DB_PASSWORD="$DB_PASSWORD"
+          -e GITTAG=${{ github.ref_name }}

@@ -1,0 +1,41 @@
+---
+- name: Setup microblog container
+  hosts: appserver
+  gather_facts: True
+  remote_user: "{{ server_user }}"
+  become: yes
+  become_method: sudo
+
+  # vars:
+  #   microblog: "stelladess/microblog:v11.0.0" # Uppdate to latest in the future so that the version route works
+
+  vars:
+    microblog: "stelladess/microblog:{{ GITTAG }}"
+
+  tasks:
+    - name: Update apt and install Docker Engine
+      apt:
+        name:
+          - docker.io
+          - python3-docker
+        state: present
+        update_cache: yes
+
+    - name: See that docker service is started
+      service:
+        name: docker
+        state: started
+        enabled: true
+
+    - name: Start microblog container
+      community.docker.docker_container:
+        name: microblog
+        image: "{{ microblog }}"
+        state: started
+        pull: true
+        restart_policy: unless-stopped
+        ports:
+          - "8000:5000"
+        env:
+          SECRET_KEY: my-secret-key
+          DATABASE_URL: mysql+pymysql://microblog:{{ DB_PASSWORD }}@{{ groups[group_prefix + 'database'][0] }}/microblog

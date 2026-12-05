@@ -1,0 +1,12 @@
+# Setup database
+---
+-   hosts: database
+    gather_facts: False
+    remote_user: "{{ server_user }}"
+    become: yes
+    become_method: sudo
+    collections:
+        - azure.azcollection
+    roles:
+        - docker_install
+        - setup_database

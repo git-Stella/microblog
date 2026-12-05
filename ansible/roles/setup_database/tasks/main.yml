@@ -1,0 +1,15 @@
+---
+- name: start mysql service
+  community.docker.docker_container:
+    image: mysql:5.7
+    name: dbserver
+    env:
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+      MYSQL_DATABASE: "microblog"
+      MYSQL_USER: "microblog"
+      MYSQL_PASSWORD: "{{ DB_PASSWORD }}"
+      MYSQL_ROOT_PASSWORD: "<password>"
+    state: started
+    restart_policy: unless-stopped
+    ports:
+      - "3306:3306"

@@ -1,7 +1,9 @@
 ---
 # The database should be on its own VM, but to save costs we run it on the load balancer VM.
 instances:
-    - name: appserver
+    - name: appserver1
+      type: appserver
+    - name: appserver2
       type: appserver
     - name: loadbalancer
       type: loadbalancer
@@ -9,3 +11,11 @@ instances:
 relative_names:
     - name: www # www.<domain>
     - name: "@" # so <domain> works as a URL. Otherwise only www.<domain> would work.
+
+app_names1:
+    - name: "appserver1"
+    - name: "www.appserver1"
+
+app_names2:
+    - name: "appserver2"
+    - name: "www.appserver2"
