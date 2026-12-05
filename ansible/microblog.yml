@@ -10,7 +10,7 @@
   #   microblog: "stelladess/microblog:v11.0.0" # Uppdate to latest in the future so that the version route works
 
   vars:
-    microblog: "stelladess/microblog:latest" # Uppdate to latest in the future so that the version route works
+    microblog: "stelladess/microblog:v11.0.0" # Uppdate to latest in the future so that the version route works
 
 
   tasks:
