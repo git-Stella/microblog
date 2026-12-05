@@ -67,7 +67,7 @@ jobs:
         env:
           DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
         run: >
-          ansible-playbook -i prod_hosts.txt deploy_app.yml
+          ansible-playbook -i prod_hosts.ini deploy_app.yml
           --private-key ~/.ssh/azure
           -e DB_PASSWORD="$DB_PASSWORD"
           -e GITTAG=${{ github.ref_name }}
