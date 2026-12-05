@@ -41,11 +41,14 @@
 
     - name: wait until container is ready
       uri:
-        url: 'http://localhost:8000'
+        url: 'http://localhost:8000/version'
+        return_content: yes
         status_code:
           - 200
       register: uri_output
-      until: uri_output.status == 200
+      until:
+        - uri_output.status == 200
+        - GITTAG in uri_output.content
       retries: 10
       delay: 5
 
