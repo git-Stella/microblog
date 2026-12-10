@@ -216,3 +216,19 @@ install-deploy:
 	${pip} install -r requirements/deploy.txt
 	cd ansible && ansible-galaxy install -r requirements.yml --force
 	${pip} install -r ~/.ansible/collections/ansible_collections/azure/azcollection/requirements.txt
+
+# target: bandit                 	 - Run bandit test in /app directory
+.PHONY: bandit
+bandit:
+	@bandit -r ./app
+
+# target: trivy-image                 	 - Run trivy test on microblog:prod image
+.PHONY: trivy-image
+trivy-image:
+	@docker compose build microblog
+	@docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.75.0 image --scanners vuln,secret,misconfig --no-progress --severity HIGH,CRITICAL --exit-code 1 microblog-microblog
+
+# target: trivy-repo                 	 - Run trivy test on repo directory
+.PHONY: trivy-repo
+trivy-repo:
+	@docker run --rm -v "$$(pwd)":/repo -w /repo aquasec/trivy:0.75.0 fs --scanners vuln,secret,misconfig --severity HIGH,CRITICAL --exit-code 1 --no-progress --skip-dirs .venv,venv,kubernetes .

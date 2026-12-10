@@ -1,8 +1,10 @@
 # syntax=docker/dockerfile:1.4
-FROM python:3.8-alpine
+FROM python:3.14-alpine3.24
 RUN adduser -D -u 1000 microblog
 
 WORKDIR /home/microblog
+
+RUN apk update && apk upgrade --no-cache
 
 # COPY . .
 COPY app app
@@ -13,6 +15,7 @@ COPY requirements.txt microblog.py boot.sh ./
 RUN <<-EOF 
     python -m venv .venv
     .venv/bin/pip3 install -r requirements.txt
+    .venv/bin/pip3 install --upgrade pip setuptools==78.1.1
 EOF
 
 ENV FLASK_APP=microblog.py
