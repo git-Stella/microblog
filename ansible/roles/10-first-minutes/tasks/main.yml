@@ -81,18 +81,25 @@
         state: present
         validate: '/usr/sbin/visudo -cf %s' # kan få fel med line "{{ server_user }} testing"
 
--   name: Disallow root and password ssh access
-    lineinfile:
-        path: /etc/ssh/sshd_config
-        regexp: "{{ item.regexp }}"
-        line: "{{ item.line }}"
-        state: present
-        validate: '/usr/sbin/sshd -T -f %s' # kan få fel med line "PermitRootLogin testing"
-    with_items:
-        - regexp: "^PasswordAuthentication"
-          line: "PasswordAuthentication no"
-        - regexp: "^PermitRootLogin"
-          line: "PermitRootLogin no"
+#-   name: Disallow root and password ssh access
+#    lineinfile:
+#        path: /etc/ssh/sshd_config
+#        regexp: "{{ item.regexp }}"
+#        line: "{{ item.line }}"
+#        state: present
+#        validate: '/usr/sbin/sshd -T -f %s' # kan få fel med line "PermitRootLogin testing"
+#    with_items:
+#        - regexp: "^PasswordAuthentication"
+#          line: "PasswordAuthentication no"
+#        - regexp: "^PermitRootLogin"
+#          line: "PermitRootLogin no"
+#    notify: restart ssh
+
+-   name: Apply ssh configs
+    template:
+        src: modern.conf.j2
+        dest: /etc/ssh/sshd_config
+        validate: '/usr/sbin/sshd -T -f %s'
     notify: restart ssh
 
 -   name: flush handlers to restart SSH
