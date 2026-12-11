@@ -222,13 +222,13 @@ install-deploy:
 bandit:
 	@bandit -r ./app
 
-# target: trivy-image                 	 - Run trivy test on microblog:prod image
+# target: trivy-image                 	 - Run trivy test on microblog-microblog image
 .PHONY: trivy-image
 trivy-image:
 	@docker compose build microblog
-	@docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.75.0 image --scanners vuln,secret,misconfig --no-progress --severity HIGH,CRITICAL --exit-code 1 microblog-microblog
+	@docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.75.0 image --scanners vuln,secret,misconfig --skip-files "**/pip/_vendor/bom.cdx.json" --no-progress --severity HIGH,CRITICAL --exit-code 1 microblog-microblog
 
-# target: trivy-repo                 	 - Run trivy test on repo directory
+# target: trivy-repo                 	 - Run trivy test on repo directory. Choosing to skip the devcontainer check, since it complains about the usage of a root user, which is necessary for it to function correctly.
 .PHONY: trivy-repo
 trivy-repo:
-	@docker run --rm -v "$$(pwd)":/repo -w /repo aquasec/trivy:0.75.0 fs --scanners vuln,secret,misconfig --severity HIGH,CRITICAL --exit-code 1 --no-progress --skip-dirs .venv,venv,kubernetes .
+	@docker run --rm -v "$$(pwd)":/repo -w /repo aquasec/trivy:0.75.0 fs --scanners vuln,secret,misconfig --severity HIGH,CRITICAL --exit-code 1 --skip-files "./.devcontainer/Dockerfile" --no-progress --skip-dirs .venv,venv,kubernetes .

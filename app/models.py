@@ -38,7 +38,7 @@ class User(UserMixin, db.Model):
         """
         Set password to generated password hash
         """
-        self.password_hash = generate_password_hash(password)
+        self.password_hash = generate_password_hash(password, method="pbkdf2:sha256")
 
     def check_password(self, password):
         """
