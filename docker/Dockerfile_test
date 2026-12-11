@@ -9,8 +9,7 @@ ENV PYTHONDONTWRITEBYTECODE 1
 
 #Container cannot be built if version is included
 # hadolint ignore=DL3018
-RUN apk update && apk upgrade --no-cache
-RUN apk --no-cache add make
+RUN apk update && apk upgrade --no-cache && apk add --no-cache make
 #=4.4.1-r4
 
 #COPY . .
