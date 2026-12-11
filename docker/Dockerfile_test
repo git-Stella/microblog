@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1.4
-python:3.14-alpine3.24
+FROM python:3.14-alpine3.24
 #FROM alpine:3.24
 #RUN adduser -D -u 1000 microblog
 
