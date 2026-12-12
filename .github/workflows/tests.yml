@@ -25,5 +25,5 @@ jobs:
           source venv/bin/activate
           make bandit
           make trivy-image
-          make trivy-prod
+          make trivy-repo
           make dockle

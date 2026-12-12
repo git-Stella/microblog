@@ -236,6 +236,7 @@ trivy-repo:
 # target: dockle                 	 - Run Dockle against the production image. The vulnerability: "CIS-DI-0005: Enable Content trust for Docker" is retired, and is therefore ignored.
 .PHONY: dockle
 dockle:
-	@docker run --rm -v /var/run/docker.sock:/var/run/docker.sock goodwithtech/dockle:v0.4.15 --ignore CIS-DI-0005 --exit-code 1 stelladess/microblog:v12.0.4
+	@docker compose build microblog
+	@docker run --rm -v /var/run/docker.sock:/var/run/docker.sock goodwithtech/dockle:v0.4.15 --ignore CIS-DI-0005 --exit-code 1 microblog-microblog
 
 
