@@ -216,3 +216,26 @@ install-deploy:
 	${pip} install -r requirements/deploy.txt
 	cd ansible && ansible-galaxy install -r requirements.yml --force
 	${pip} install -r ~/.ansible/collections/ansible_collections/azure/azcollection/requirements.txt
+
+# target: bandit                 	 - Run bandit test in /app directory
+.PHONY: bandit
+bandit:
+	@bandit -r ./app
+
+# target: trivy-image                 	 - Run trivy test on microblog-microblog image
+.PHONY: trivy-image
+trivy-image:
+	@docker compose build microblog
+	@docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.75.0 image --scanners vuln,secret,misconfig --skip-files "**/pip/_vendor/bom.cdx.json" --no-progress --severity HIGH,CRITICAL --exit-code 1 microblog-microblog
+
+# target: trivy-repo                 	 - Run trivy test on repo directory. Choosing to skip the devcontainer check, since it complains about the usage of a root user, which is necessary for it to function correctly.
+.PHONY: trivy-repo
+trivy-repo:
+	@docker run --rm -v "$$(pwd)":/repo -w /repo aquasec/trivy:0.75.0 fs --scanners vuln,secret,misconfig --severity HIGH,CRITICAL --exit-code 1 --skip-files "./.devcontainer/Dockerfile" --no-progress --skip-dirs .venv,venv,kubernetes .
+
+# target: dockle                 	 - Run Dockle against the production image. The vulnerability: "CIS-DI-0005: Enable Content trust for Docker" is retired, and is therefore ignored.
+.PHONY: dockle
+dockle:
+	@docker run --rm -v /var/run/docker.sock:/var/run/docker.sock goodwithtech/dockle:v0.4.15 --ignore CIS-DI-0005 --exit-code 1 stelladess/microblog:v12.0.4
+
+

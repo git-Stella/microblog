@@ -1,0 +1,29 @@
+name: vulnerability checks
+
+on:
+  workflow_call:
+  push:
+    branches:
+      - "**"
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'
+
+      - name: setup venv with dependencies
+        run: |
+          python3 -m venv venv
+          venv/bin/pip install -r requirements.txt
+
+      - name: run test checks
+      - run: |
+          source venv/bin/activate
+          make bandit
+          make trivy-image
+          make trivy-prod
+          make dockle

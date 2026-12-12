@@ -1,8 +1,10 @@
 # syntax=docker/dockerfile:1.4
-FROM python:3.8-alpine
+FROM python:3.14-alpine3.24
 RUN adduser -D -u 1000 microblog
 
 WORKDIR /home/microblog
+
+RUN apk update && apk upgrade --no-cache && apk add --no-cache curl=8.23.0-r0
 
 # COPY . .
 COPY app app
@@ -26,6 +28,9 @@ RUN <<-EOF
 EOF
 
 USER 1000
+
+HEALTHCHECK --interval=30s --timeout=30s --start-period=10s --retries=5 \
+  CMD ["curl", "-f", "http://localhost:5000/"]
 
 EXPOSE 5000
 ENTRYPOINT ["./boot.sh"]
