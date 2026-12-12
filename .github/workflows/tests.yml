@@ -21,7 +21,7 @@ jobs:
           venv/bin/pip install -r requirements.txt
 
       - name: run test checks
-      - run: |
+        run: |
           source venv/bin/activate
           make bandit
           make trivy-image
