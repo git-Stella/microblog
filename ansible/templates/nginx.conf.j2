@@ -1,6 +1,10 @@
 events {}
 
 http {
+
+    server_tokens off;
+    proxy_cookie_path / "/; SameSite=lax";
+
     upstream v_machines {
         least_conn;
 
@@ -11,6 +15,9 @@ http {
 
     server {
         listen 80;
+
+        add_header X-Frame-Options "SAMEORIGIN" always;
+        add_header X-Content-Type-Options nosniff always;
 
         location / {
             proxy_pass http://v_machines;

@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1.4
-FROM python:3.8-alpine
+FROM python:3.14-alpine3.24
 #FROM alpine:3.24
 #RUN adduser -D -u 1000 microblog
 
@@ -9,7 +9,7 @@ ENV PYTHONDONTWRITEBYTECODE 1
 
 #Container cannot be built if version is included
 # hadolint ignore=DL3018
-RUN apk --no-cache add make
+RUN apk update && apk upgrade --no-cache && apk add --no-cache make
 #=4.4.1-r4
 
 #COPY . .

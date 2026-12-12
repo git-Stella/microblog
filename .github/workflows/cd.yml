@@ -13,6 +13,9 @@ jobs:
     uses: ./.github/workflows/ci.yml
     #prob don't even need to inherit anything but just in case later on it will...
     secrets: inherit
+  new-tests:
+    uses: ./.github/workflows/tests.yml
+    secrets: inherit
   publish:
     runs-on: ubuntu-24.04
     permissions:
@@ -20,7 +23,7 @@ jobs:
       contents: read
       attestations: write
       id-token: write
-    needs: test
+    needs: [test, new-tests]
     steps:
       - uses: actions/checkout@v4
 
