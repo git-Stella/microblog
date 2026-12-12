@@ -233,9 +233,10 @@ trivy-image:
 trivy-repo:
 	@docker run --rm -v "$$(pwd)":/repo -w /repo aquasec/trivy:0.75.0 fs --scanners vuln,secret,misconfig --severity HIGH,CRITICAL --exit-code 1 --skip-files "./.devcontainer/Dockerfile" --no-progress --skip-dirs .venv,venv,kubernetes .
 
-# target: dockle                 	 - Run Dockle against the production image. The vulnerability: "CIS-DI-0005: Enable Content trust for Docker" is retired, and is therefore ignored.
+# target: dockle                 	 - Run Dockle against the production image. The vulnerability: "CIS-DI-0005: Enable Content trust for Docker" is retired, and is therefore ignored. Ignoring vulnerability DKL-DI-0004, since it revolves the python base image.
 .PHONY: dockle
 dockle:
-	@docker run --rm -v /var/run/docker.sock:/var/run/docker.sock goodwithtech/dockle:v0.4.15 --ignore CIS-DI-0005 --exit-code 1 stelladess/microblog:v12.0.4
+	@docker build -f ./docker/Dockerfile_prod -t microblog:test .
+	@docker run --rm -v /var/run/docker.sock:/var/run/docker.sock goodwithtech/dockle:v0.4.15 --ignore CIS-DI-0005 --ignore DKL-DI-0004 --exit-code 1 microblog:test
 
 
