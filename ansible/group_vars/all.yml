@@ -32,7 +32,7 @@ server_user_groups:
 
 group_prefix: ""
 
-GITTAG: v12.0.0
+GITTAG: v13.0.0
 DB_PASSWORD: "andi25621"
 
 # Let's Encrypt only gives 5 real certificates a week for the same domain. Use true while you build and test,
