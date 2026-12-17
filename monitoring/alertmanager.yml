@@ -8,5 +8,5 @@ receivers:
   - name: webhook
     webhook_configs:
       # Replace with your own unique URL from https://webhook.site
-      - url: "https://webhook.site/REPLACE-WITH-YOUR-OWN-ID"
+      - url: "https://webhook.site/6255c32a-49c1-467d-855d-459290190382"
         send_resolved: true

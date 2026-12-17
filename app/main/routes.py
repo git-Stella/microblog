@@ -7,6 +7,11 @@ from app import db
 from app.main.forms import EditProfileForm, PostForm
 from app.models import User, Post, utcnow
 from app.main import bp
+from prometheus_flask_exporter import PrometheusMetrics
+
+metrics = PrometheusMetrics(bp)
+metrics.info('app_info', 'Application info', version='1.0.3')
+
 
 @bp.before_request
 def before_request():
@@ -22,6 +27,7 @@ def before_request():
 
 @bp.route('/', methods=['GET', 'POST'])
 @bp.route('/index', methods=['GET', 'POST'])
+@metrics.do_not_track()
 @login_required 
 def index():
     """
@@ -43,6 +49,7 @@ def index():
 
 
 @bp.route('/explore')
+@metrics.do_not_track()
 @login_required
 def explore():
     """
@@ -54,6 +61,7 @@ def explore():
 
 
 @bp.route('/version')
+@metrics.do_not_track()
 def version():
     """
     Route for version
@@ -65,6 +73,7 @@ def version():
 
 
 @bp.route('/user/<username>')
+@metrics.do_not_track()
 @login_required
 def user(username):
     """
@@ -77,6 +86,7 @@ def user(username):
 
 
 @bp.route('/edit_profile', methods=['GET', 'POST'])
+@metrics.do_not_track()
 @login_required
 def edit_profile():
     """
@@ -94,3 +104,14 @@ def edit_profile():
         form.about_me.data = current_user.about_me
     return render_template('edit_profile.html', title='Edit Profile',
                            form=form)
+
+
+
+@bp.route('/metrics', methods=['GET', 'POST'])
+@metrics.do_not_track()
+@metrics.summary('requests_by_status', 'Request latencies by status',
+                 labels={'status': lambda r: r.status_code})
+@metrics.histogram('requests_by_status_and_path', 'Request latencies by status and path',
+                   labels={'status': lambda r: r.status_code, 'path': lambda: request.path})
+def echo_status(status):
+    return 'Status: %s' % status, status
