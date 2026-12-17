@@ -4,11 +4,11 @@ Contains routes for main purpose of app
 import datetime
 from flask import render_template, flash, redirect, url_for, request, current_app
 from flask_login import current_user, login_required
+from prometheus_flask_exporter import PrometheusMetrics
 from app import db
 from app.main.forms import EditProfileForm, PostForm
-from app.models import User, Post, utcnow
 from app.main import bp
-from prometheus_flask_exporter import PrometheusMetrics
+from app.models import User, Post, utcnow
 
 metrics = PrometheusMetrics(bp)
 metrics.info('app_info', 'Application info', version='1.0.3')
@@ -126,4 +126,5 @@ def echo_status(status):
     """
     Route for displaying metrics
     """
-    return 'Status: %s' % status, status
+    # return 'Status: %s' % status, status
+    return f"Status: {status}, {status}"
