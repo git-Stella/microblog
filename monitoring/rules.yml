@@ -36,6 +36,6 @@ groups:
         expr: sum(flask_http_request_total{status=~"4.."}) - (sum(flask_http_request_total{status=~"4.."} offset 1m) or vector(0)) > 0
         for: 0s
         labels:
-          severity: critical
+          severity: warning
         annotations:
           summary: "Microblog answered with a 4xx status"

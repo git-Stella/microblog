@@ -74,11 +74,12 @@ def version():
 @bp.route('/troublemaker')
 def troublemaker():
     """
-    Route for causing a 400 error code
+    Route for causing a 4xx error code
     """
-    time = datetime.datetime.now()
-    string = f"Bad request 400 error occured at: {time}!"
-    return string, 400
+    #time = datetime.datetime.now()
+    #string = f"Bad request 400 error occured at: {time}!"
+    #return string, 400
+    abort(500)
 
 
 @bp.route('/user/<username>')
