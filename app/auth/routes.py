@@ -10,6 +10,8 @@ from app.auth.forms import LoginForm, RegistrationForm
 from app.models import User
 
 
+
+
 @bp.route('/register', methods=['GET', 'POST'])
 def register():
     """

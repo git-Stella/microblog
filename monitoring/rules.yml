@@ -11,3 +11,31 @@ groups:
           severity: critical
         annotations:
           summary: "Microblog answered with a 5xx status"
+      - alert: MicroblogDown
+        expr: up{job="microblog"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Microblog application is down"
+          description: "Prometheus cannot scrape metrics from the Microblog application."
+      - alert: MicroblogHighResponseTime
+        expr: |
+          histogram_quantile(0.95,
+            sum by (le) (
+              rate(flask_http_request_duration_seconds_bucket[5m])
+            )
+          ) > 1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Microblog has high response times"
+          description: "95th percentile HTTP response time has exceeded 1 second for 5 minutes."
+      - alert: MicroblogClientErrors
+        expr: sum(flask_http_request_total{status=~"4.."}) - (sum(flask_http_request_total{status=~"4.."} offset 1m) or vector(0)) > 0
+        for: 0s
+        labels:
+          severity: warning
+        annotations:
+          summary: "Microblog answered with a 4xx status"

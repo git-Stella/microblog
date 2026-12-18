@@ -3,10 +3,15 @@ Contains routes for main purpose of app
 """
 from flask import render_template, flash, redirect, url_for, request, current_app
 from flask_login import current_user, login_required
+from prometheus_flask_exporter import PrometheusMetrics
 from app import db
 from app.main.forms import EditProfileForm, PostForm
-from app.models import User, Post, utcnow
 from app.main import bp
+from app.models import User, Post, utcnow
+
+metrics = PrometheusMetrics(bp)
+metrics.info('app_info', 'Application info', version='1.0.3')
+
 
 @bp.before_request
 def before_request():
@@ -22,6 +27,7 @@ def before_request():
 
 @bp.route('/', methods=['GET', 'POST'])
 @bp.route('/index', methods=['GET', 'POST'])
+@metrics.do_not_track()
 @login_required 
 def index():
     """
@@ -43,6 +49,7 @@ def index():
 
 
 @bp.route('/explore')
+@metrics.do_not_track()
 @login_required
 def explore():
     """
@@ -54,6 +61,7 @@ def explore():
 
 
 @bp.route('/version')
+@metrics.do_not_track()
 def version():
     """
     Route for version
@@ -62,9 +70,19 @@ def version():
     versionConf = current_app.config.get("APP_VERSION", "unknown")
     return render_template('version.html', title='Version', version=versionConf, posts=posts)
 
+@bp.route('/troublemaker')
+def troublemaker():
+    """
+    Route for causing a 5xx error code
+    """
+    #time = datetime.datetime.now()
+    #string = f"Bad request 400 error occured at: {time}!"
+    #return string, 400
+    abort(500) # pylint: disable=undefined-variable
 
 
 @bp.route('/user/<username>')
+@metrics.do_not_track()
 @login_required
 def user(username):
     """
@@ -77,6 +95,7 @@ def user(username):
 
 
 @bp.route('/edit_profile', methods=['GET', 'POST'])
+@metrics.do_not_track()
 @login_required
 def edit_profile():
     """
@@ -94,3 +113,18 @@ def edit_profile():
         form.about_me.data = current_user.about_me
     return render_template('edit_profile.html', title='Edit Profile',
                            form=form)
+
+
+
+@bp.route('/metrics', methods=['GET', 'POST'])
+@metrics.do_not_track()
+@metrics.summary('requests_by_status', 'Request latencies by status',
+                 labels={'status': lambda r: r.status_code})
+@metrics.histogram('requests_by_status_and_path', 'Request latencies by status and path',
+                   labels={'status': lambda r: r.status_code, 'path': lambda: request.path})
+def echo_status(status):
+    """
+    Route for displaying metrics
+    """
+    # return 'Status: %s' % status, status
+    return f"Status: {status}, {status}"
