@@ -78,7 +78,7 @@ def troublemaker():
     #time = datetime.datetime.now()
     #string = f"Bad request 400 error occured at: {time}!"
     #return string, 400
-    abort(500)
+    abort(500) # pylint: disable=undefined-variable
 
 
 @bp.route('/user/<username>')
